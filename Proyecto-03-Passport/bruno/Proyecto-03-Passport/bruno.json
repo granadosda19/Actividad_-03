@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "Proyecto-03-Passport",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

@@ -1,0 +1,25 @@
+meta {
+  name: 01 Listar estudiantes
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/estudiantes
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{access_token}}
+}
+
+headers {
+  Accept: application/json
+}
+
+tests {
+  test("status 200", function() {
+    expect(res.status).to.equal(200);
+  });
+}

@@ -1,0 +1,36 @@
+meta {
+  name: 03 Registrar estudiante
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/estudiantes
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{access_token}}
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "nombre": "Luis",
+    "apellidos": "Perez",
+    "correo": "luis.perez@example.com",
+    "identificacion": "2-2222-2222",
+    "fecha_nacimiento": "2001-03-20"
+  }
+}
+
+tests {
+  test("status 201", function() {
+    expect(res.status).to.equal(201);
+  });
+}
