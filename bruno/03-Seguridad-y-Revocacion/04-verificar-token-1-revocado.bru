@@ -1,0 +1,25 @@
+meta {
+  name: Verificar Token 1 revocado en /me (401)
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{base_url}}/api/me
+  body: none
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("Status code is 401", function() {
+    expect(res.getStatus()).to.equal(401);
+  });
+}

@@ -1,0 +1,25 @@
+meta {
+  name: Consultar estudiante por ID
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{base_url}}/api/estudiantes/1
+  body: none
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("Status code is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

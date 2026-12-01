@@ -1,0 +1,25 @@
+meta {
+  name: Listar materias
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{base_url}}/api/materias
+  body: none
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("Status code is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

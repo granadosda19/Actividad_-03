@@ -1,0 +1,37 @@
+meta {
+  name: Login secundario (Token 2)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{base_url}}/api/login
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "{{user_email}}",
+    "password": "{{user_password}}",
+    "token_name": "bruno-secundario"
+  }
+}
+
+script:post-response {
+  const data = res.getBody();
+  if (data && data.token) {
+    bru.setEnvVar("secondary_token", data.token);
+  }
+}
+
+tests {
+  test("Status code is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

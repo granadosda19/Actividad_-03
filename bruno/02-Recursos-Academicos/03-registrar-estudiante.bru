@@ -1,0 +1,36 @@
+meta {
+  name: Registrar estudiante
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{base_url}}/api/estudiantes
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "nombre": "Lucía",
+    "apellidos": "Jiménez Quesada",
+    "correo": "lucia.jimenez@estudiantes.test",
+    "identificacion": "409990888",
+    "fecha_nacimiento": "2003-07-18"
+  }
+}
+
+tests {
+  test("Status code is 201", function() {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

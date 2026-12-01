@@ -95,7 +95,17 @@ Consulte [`database/seeders/DatabaseSeeder.php`](database/seeders/DatabaseSeeder
 
 ---
 
-## 6. Pruebas con Postman
+## 6. Pruebas con Bruno y Postman
+
+### Bruno (colección nativa)
+
+Abra la carpeta [`bruno/`](bruno/) directamente desde **Bruno** (*Open Collection*):
+
+1. Seleccione el entorno **Local** ([`bruno/environments/Local.bru`](bruno/environments/Local.bru)).
+2. Ingrese la contraseña de prueba en la variable secreta `user_password` (Bruno la guarda localmente cifrada fuera de Git).
+3. Ejecute las solicitudes en orden desde `01-Autenticacion` hasta `03-Seguridad-y-Revocacion`.
+
+### Postman
 
 Importe los archivos ubicados en la carpeta [`postman/`](postman/):
 
@@ -106,6 +116,8 @@ Antes de ejecutar la colección en Postman:
 1. Seleccione el entorno **Proyecto 1 - Sanctum (Local)**.
 2. Asigne la contraseña de prueba en la variable de entorno `user_password` (no se almacena en el repositorio).
 3. Ejecute las solicitudes en orden desde la carpeta **01 - Autenticación** hasta **03 - Seguridad y Revocación**. El script de prueba de Postman guardará automáticamente `token` y `secondary_token`.
+
+> **Nota de seguridad (HTTPS):** En desarrollo local se utiliza `http://localhost:8000`, pero en cualquier entorno compartido o de producción las credenciales y tokens `Bearer` deben transmitirse exclusivamente sobre **HTTPS**.
 
 ---
 
