@@ -1,0 +1,22 @@
+meta {
+  name: Listar estudiantes (200)
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/estudiantes
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  X-API-Key: {{apiKey}}
+}
+
+tests {
+  test("Status 200 OK", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

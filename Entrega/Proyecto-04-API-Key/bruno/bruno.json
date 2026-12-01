@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "API Academica - Proyecto 04 (API Key)",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

@@ -1,0 +1,31 @@
+meta {
+  name: Registrar estudiante invalido (422)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/estudiantes
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+  X-API-Key: {{apiKey}}
+}
+
+body:json {
+  {
+    "identificacion": "",
+    "correo": "no-es-correo",
+    "fecha_nacimiento": "2099-01-01"
+  }
+}
+
+tests {
+  test("Status 422 Unprocessable Content", function() {
+    expect(res.getStatus()).to.equal(422);
+  });
+}

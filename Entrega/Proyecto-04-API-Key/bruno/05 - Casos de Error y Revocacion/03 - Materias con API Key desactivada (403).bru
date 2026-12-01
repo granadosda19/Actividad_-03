@@ -1,0 +1,26 @@
+meta {
+  name: Materias con API Key desactivada (403)
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/materias
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  X-API-Key: {{inactiveApiKey}}
+}
+
+tests {
+  test("Status 403 Forbidden", function() {
+    expect(res.getStatus()).to.equal(403);
+  });
+
+  test("Codigo API_KEY_INACTIVE", function() {
+    expect(res.getBody().error_code).to.equal("API_KEY_INACTIVE");
+  });
+}

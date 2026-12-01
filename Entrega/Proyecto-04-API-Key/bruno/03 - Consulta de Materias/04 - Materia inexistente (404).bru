@@ -1,0 +1,22 @@
+meta {
+  name: Materia inexistente (404)
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/materias/999
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  X-API-Key: {{apiKey}}
+}
+
+tests {
+  test("Status 404 Not Found", function() {
+    expect(res.getStatus()).to.equal(404);
+  });
+}

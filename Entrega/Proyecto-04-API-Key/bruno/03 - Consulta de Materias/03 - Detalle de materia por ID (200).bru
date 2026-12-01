@@ -1,0 +1,22 @@
+meta {
+  name: Detalle de materia por ID (200)
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/materias/1
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  X-API-Key: {{apiKey}}
+}
+
+tests {
+  test("Status 200 OK", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

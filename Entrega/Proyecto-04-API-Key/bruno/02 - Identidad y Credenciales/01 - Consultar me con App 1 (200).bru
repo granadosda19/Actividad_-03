@@ -1,0 +1,28 @@
+meta {
+  name: Consultar me con Aplicacion 1 (200)
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/me
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  X-API-Key: {{apiKey}}
+}
+
+tests {
+  test("Status 200 OK", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("Identifica aplicacion y no expone hash", function() {
+    const body = res.getBody();
+    expect(body.data.identifies).to.equal("application");
+    expect(body.data.key_hash).to.be.undefined;
+  });
+}

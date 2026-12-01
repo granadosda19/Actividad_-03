@@ -153,9 +153,12 @@ curl -i -H "Accept: application/json" -H "X-API-Key: <API_KEY_APP_1>" http://127
 
 ---
 
-## 8. Colección de Postman (`API-Key.postman_collection.json`)
+## 8. Colección de Postman y Bruno (`API-Key.postman_collection.json` / `bruno/`)
 
-La colección lista para importar se encuentra en `postman/API-Key.postman_collection.json` (lista para consolidarse en `Entrega/Postman/API-Key.postman_collection.json`) y está organizada en **5 carpetas**:
+- **Postman:** `postman/API-Key.postman_collection.json` (lista para consolidarse en `Entrega/Postman/API-Key.postman_collection.json`).
+- **Bruno:** carpeta `bruno/` lista para abrir directamente con **Open Collection** en Bruno (incluye el entorno `Local` en `bruno/environments/Local.bru`).
+
+Ambas colecciones están organizadas en **5 carpetas**:
 
 1. `01 - Ruta Publica`: `GET /api/health`
 2. `02 - Identidad y Credenciales`: `GET /api/me` con Aplicación 1 y con Aplicación 2

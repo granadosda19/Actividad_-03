@@ -1,0 +1,35 @@
+meta {
+  name: Registrar estudiante valido (201)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/estudiantes
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+  X-API-Key: {{apiKey}}
+}
+
+body:json {
+  {
+    "identificacion": "EST-2026-150",
+    "nombre": "Andres",
+    "apellidos": "Gomez Vargas",
+    "correo": "andres.gomez@academica.edu",
+    "fecha_nacimiento": "2003-05-20",
+    "carrera": "Ingenieria de Sistemas",
+    "semestre": 5
+  }
+}
+
+tests {
+  test("Status 201 Created", function() {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

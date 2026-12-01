@@ -1,0 +1,26 @@
+meta {
+  name: Revocar API Key actual via logout (200)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/logout
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  X-API-Key: {{apiKeyApp2}}
+}
+
+tests {
+  test("Status 200 OK", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("Cliente desactivado", function() {
+    expect(res.getBody().data.active).to.equal(false);
+  });
+}

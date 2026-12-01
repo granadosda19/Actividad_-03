@@ -1,0 +1,22 @@
+meta {
+  name: Listar matriculas (200)
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/matriculas
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  X-API-Key: {{apiKey}}
+}
+
+tests {
+  test("Status 200 OK", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

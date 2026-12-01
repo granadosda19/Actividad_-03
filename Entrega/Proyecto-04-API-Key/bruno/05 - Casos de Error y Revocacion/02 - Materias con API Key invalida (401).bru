@@ -1,0 +1,26 @@
+meta {
+  name: Materias con API Key invalida (401)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/materias
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  X-API-Key: ak_live_llave_falsa_123456
+}
+
+tests {
+  test("Status 401 Unauthorized", function() {
+    expect(res.getStatus()).to.equal(401);
+  });
+
+  test("Codigo API_KEY_INVALID", function() {
+    expect(res.getBody().error_code).to.equal("API_KEY_INVALID");
+  });
+}

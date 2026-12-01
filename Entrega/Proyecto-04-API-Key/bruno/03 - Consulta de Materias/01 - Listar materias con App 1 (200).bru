@@ -1,0 +1,27 @@
+meta {
+  name: Listar materias con App 1 (200)
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/materias
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  X-API-Key: {{apiKey}}
+}
+
+tests {
+  test("Status 200 OK", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("Retorna listado de materias", function() {
+    expect(res.getBody().success).to.equal(true);
+    expect(res.getBody().data).to.be.an("array");
+  });
+}
