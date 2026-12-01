@@ -1,0 +1,238 @@
+{
+  "info": {
+    "name": "API Academica - Proyecto 04 (API Key)",
+    "description": "Coleccion de pruebas para api-academica-apikey usando autenticacion por encabezado X-API-Key. Configure las variables apiKey e inactiveApiKey con las llaves generadas por php artisan migrate:fresh --seed o php artisan api-client:create.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "apiKey",
+      "value": "REEMPLAZAR_CON_API_KEY_ACTIVA"
+    },
+    {
+      "key": "inactiveApiKey",
+      "value": "REEMPLAZAR_CON_API_KEY_INACTIVA"
+    }
+  ],
+  "item": [
+    {
+      "name": "01. Salud del servicio (Publica)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Servicio activo', () => pm.expect(pm.response.json().status).to.eql('ok'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Materias - Sin API Key (401)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/materias"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 401 Unauthorized', () => pm.response.to.have.status(401));",
+              "pm.test('Codigo API_KEY_MISSING', () => pm.expect(pm.response.json().error_code).to.eql('API_KEY_MISSING'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Materias - API Key invalida (401)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "X-API-Key", "value": "ak_live_llave_falsa_123456" }
+        ],
+        "url": "{{baseUrl}}/api/materias"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 401 Unauthorized', () => pm.response.to.have.status(401));",
+              "pm.test('Codigo API_KEY_INVALID', () => pm.expect(pm.response.json().error_code).to.eql('API_KEY_INVALID'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Materias - API Key desactivada (403)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "X-API-Key", "value": "{{inactiveApiKey}}" }
+        ],
+        "url": "{{baseUrl}}/api/materias"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 403 Forbidden', () => pm.response.to.have.status(403));",
+              "pm.test('Codigo API_KEY_INACTIVE', () => pm.expect(pm.response.json().error_code).to.eql('API_KEY_INACTIVE'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "05. Materias - Listado valido (200)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "X-API-Key", "value": "{{apiKey}}" }
+        ],
+        "url": "{{baseUrl}}/api/materias"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Respuesta exitosa con arreglo data', () => {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json.success).to.eql(true);",
+              "  pm.expect(json.data).to.be.an('array');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "06. Materias - Detalle por ID (200)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "X-API-Key", "value": "{{apiKey}}" }
+        ],
+        "url": "{{baseUrl}}/api/materias/1"
+      }
+    },
+    {
+      "name": "07. Materias - ID inexistente (404)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "X-API-Key", "value": "{{apiKey}}" }
+        ],
+        "url": "{{baseUrl}}/api/materias/999"
+      }
+    },
+    {
+      "name": "08. Estudiantes - Listado (200)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "X-API-Key", "value": "{{apiKey}}" }
+        ],
+        "url": "{{baseUrl}}/api/estudiantes"
+      }
+    },
+    {
+      "name": "09. Estudiantes - Detalle por ID (200)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "X-API-Key", "value": "{{apiKey}}" }
+        ],
+        "url": "{{baseUrl}}/api/estudiantes/1"
+      }
+    },
+    {
+      "name": "10. Estudiantes - Crear valido (201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-API-Key", "value": "{{apiKey}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"codigo\": \"EST-2026-150\",\n  \"nombre\": \"Andres\",\n  \"apellido\": \"Gomez\",\n  \"email\": \"andres.gomez@academica.edu\",\n  \"carrera\": \"Ingenieria de Sistemas\",\n  \"semestre\": 5\n}"
+        },
+        "url": "{{baseUrl}}/api/estudiantes"
+      }
+    },
+    {
+      "name": "11. Estudiantes - Error de validacion (422)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-API-Key", "value": "{{apiKey}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"codigo\": \"\",\n  \"email\": \"no-es-correo\",\n  \"semestre\": 99\n}"
+        },
+        "url": "{{baseUrl}}/api/estudiantes"
+      }
+    },
+    {
+      "name": "12. Matriculas - Listado (200)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "X-API-Key", "value": "{{apiKey}}" }
+        ],
+        "url": "{{baseUrl}}/api/matriculas"
+      }
+    },
+    {
+      "name": "13. Cliente API autenticado (200)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "X-API-Key", "value": "{{apiKey}}" }
+        ],
+        "url": "{{baseUrl}}/api/cliente"
+      }
+    }
+  ]
+}
