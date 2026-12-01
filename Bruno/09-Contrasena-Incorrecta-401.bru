@@ -1,0 +1,30 @@
+meta {
+  name: 09. Contrasena incorrecta (401)
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/api/estudiantes
+  body: none
+  auth: basic
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:basic {
+  username: {{basicUsername}}
+  password: contrasena-invalida-prueba
+}
+
+tests {
+  test("Status code is 401", function() {
+    expect(res.getStatus()).to.equal(401);
+  });
+  test("WWW-Authenticate header is present", function() {
+    expect(res.getHeader("www-authenticate")).to.include("Basic");
+  });
+}
+

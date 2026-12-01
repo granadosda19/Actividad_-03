@@ -1,0 +1,32 @@
+meta {
+  name: 02. Consultar usuario autenticado (/me)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/me
+  body: none
+  auth: basic
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:basic {
+  username: {{basicUsername}}
+  password: {{basicPassword}}
+}
+
+tests {
+  test("Status code is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("User data does not expose password", function() {
+    const data = res.getBody().data;
+    expect(data.email).to.be.a("string");
+    expect(data.password).to.be.undefined;
+  });
+}
+

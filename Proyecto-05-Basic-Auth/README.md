@@ -173,4 +173,11 @@ Prefijo base: `/api`
    - Contraseñas almacenadas exclusivamente mediante hashing (`password => 'hashed'` / `Hash::make()`), nunca en texto plano.
    - Atributos sensibles (`password`, `remember_token`) ocultos en las respuestas JSON mediante `#[Hidden]`.
    - No se registran encabezados `Authorization` en archivos de log ni se aceptan credenciales en la URL.
-   - En Postman, las credenciales de prueba se parametrizan mediante variables (`{{basic_username}}`, `{{basic_password}}`).
+   - En Postman y Bruno, las credenciales de prueba se parametrizan mediante variables de entorno (`basic_username`/`basic_password` y `basicUsername`/`basicPassword`).
+
+---
+
+## 8. Colecciones de pruebas (Bruno y Postman)
+
+- **Bruno:** carpeta [`../Bruno`](../Bruno) con `bruno.json`, el entorno `Local` (`../Bruno/environments/Local.bru`) y las 11 peticiones `.bru` con pruebas automáticas (`tests { ... }`). Al abrirla en Bruno, seleccione el entorno **Local** y asigne el valor de prueba en la variable secreta `basicPassword` (por ejemplo, el configurado en `SEED_DEMO_PASSWORD`).
+- **Postman:** archivo [`../Postman/Basic-Auth.postman_collection.json`](../Postman/Basic-Auth.postman_collection.json) con variables de colección (`base_url`, `basic_username`, `basic_password`).

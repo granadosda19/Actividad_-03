@@ -1,0 +1,25 @@
+meta {
+  name: 08. Sin encabezado Authorization (401)
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/api/estudiantes
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+tests {
+  test("Status code is 401", function() {
+    expect(res.getStatus()).to.equal(401);
+  });
+  test("WWW-Authenticate header is present", function() {
+    expect(res.getHeader("www-authenticate")).to.include("Basic");
+  });
+}
+

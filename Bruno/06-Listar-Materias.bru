@@ -1,0 +1,30 @@
+meta {
+  name: 06. Listar materias
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/materias
+  body: none
+  auth: basic
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:basic {
+  username: {{basicUsername}}
+  password: {{basicPassword}}
+}
+
+tests {
+  test("Status code is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("Returns data array", function() {
+    expect(res.getBody().data).to.be.an("array");
+  });
+}
+

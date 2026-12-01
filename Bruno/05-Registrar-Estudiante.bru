@@ -1,0 +1,41 @@
+meta {
+  name: 05. Registrar estudiante
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/estudiantes
+  body: json
+  auth: basic
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+}
+
+auth:basic {
+  username: {{basicUsername}}
+  password: {{basicPassword}}
+}
+
+body:json {
+  {
+    "nombre": "Elena",
+    "apellidos": "Jimenez Soto",
+    "correo": "elena.jimenez@universidad.test",
+    "identificacion": "118880999",
+    "fecha_nacimiento": "2003-08-25"
+  }
+}
+
+tests {
+  test("Status code is 201", function() {
+    expect(res.getStatus()).to.equal(201);
+  });
+  test("Student is created", function() {
+    expect(res.getBody().data.identificacion).to.equal("118880999");
+  });
+}
+

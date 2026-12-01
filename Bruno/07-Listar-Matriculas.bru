@@ -1,0 +1,30 @@
+meta {
+  name: 07. Listar matriculas
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/matriculas
+  body: none
+  auth: basic
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:basic {
+  username: {{basicUsername}}
+  password: {{basicPassword}}
+}
+
+tests {
+  test("Status code is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("Returns data array", function() {
+    expect(res.getBody().data).to.be.an("array");
+  });
+}
+

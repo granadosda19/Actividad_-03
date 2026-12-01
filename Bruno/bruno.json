@@ -1,0 +1,10 @@
+{
+  "version": "1",
+  "name": "Proyecto 5 - API Academica (HTTP Basic Auth)",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}
+
