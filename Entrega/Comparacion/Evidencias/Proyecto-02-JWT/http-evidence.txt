@@ -1,0 +1,54 @@
+Servidor: php artisan serve --host=127.0.0.1 --port=8000
+Base URL: http://127.0.0.1:8000
+Usuario: admin@academica.test / password
+
+1) POST /api/login
+   HTTP/1.1 200 OK
+   {"access_token":"eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9...<REDACTADO>",
+    "token_type":"Bearer",
+    "expires_in":3600,
+    "user":{"id":1,"name":"Administrador Académico","email":"admin@academica.test"}}
+   Payload decodificado: sub=1, iss=http://127.0.0.1:8000/api/login, iat/exp/nbf/jti/prv presentes.
+
+2) GET /api/me  (Authorization: Bearer <JWT>)
+   HTTP/1.1 200 OK
+   {"user":{"id":1,"name":"Administrador Académico","email":"admin@academica.test"}}
+
+3) GET /api/me  (sin header Authorization)
+   HTTP/1.1 401 Unauthorized
+   WWW-Authenticate: Bearer error="invalid_token"
+   {"message":"Token JWT no proporcionado."}
+
+4) GET /api/me  (último carácter de la firma modificado)
+   HTTP/1.1 401 Unauthorized
+   {"message":"Token JWT inválido o revocado."}
+
+5) GET /api/estudiantes  (Authorization: Bearer <JWT>)
+   HTTP/1.1 200 OK
+   {"data":[{"id":1,"nombre":"Cassandre","apellidos":"Bashirian Batz",...}, ... 6 registros]}
+
+6) POST /api/logout  (Authorization: Bearer <JWT>)
+   HTTP/1.1 200 OK
+   {"message":"Token revocado correctamente."}
+
+7) GET /api/me  (mismo token usado en logout)
+   HTTP/1.1 401 Unauthorized
+   WWW-Authenticate: Bearer error="invalid_token"
+   {"message":"Token JWT inválido o revocado."}
+
+8) POST /api/refresh  (nuevo login, Authorization: Bearer <JWT>)
+   HTTP/1.1 200 OK
+   {"access_token":"eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9...<REDACTADO>",
+    "token_type":"Bearer","expires_in":3600}
+
+9) GET /api/me  (token devuelto por refresh)
+   HTTP/1.1 200 OK
+   {"user":{"id":1,"name":"Administrador Académico","email":"admin@academica.test"}}
+
+10) GET /api/matriculas  (token devuelto por refresh)
+    HTTP/1.1 200 OK
+    {"data":[{"id":1,"estudiante_id":1,"materia_id":1,"periodo":"2026-1",
+      "estudiante":{...},"materia":{...}}, ... 15 registros]}
+
+Nota: al ejecutar refresh sobre un token ya usado, el token anterior queda revocado y responde 401,
+lo que confirma la lista negra de tymon/jwt-auth.

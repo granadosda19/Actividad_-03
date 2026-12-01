@@ -1,0 +1,25 @@
+$ php artisan route:list --path=api --except-vendor
+
+ GET|HEAD api/estudiantes ....... Api\EstudianteController@index
+ POST       api/estudiantes ....... Api\EstudianteController@store
+ GET|HEAD api/estudiantes/{id} ... Api\EstudianteController@show
+ POST       api/login ............. Api\AuthController@login
+ POST       api/logout ............ Api\AuthController@logout
+ GET|HEAD api/materias ............ Api\MateriaController@index
+ GET|HEAD api/matriculas .......... Api\MatriculaController@index
+ GET|HEAD api/me .................. Api\AuthController@me
+ POST       api/refresh ........... Api\AuthController@refresh
+
+ Showing [9] routes
+
+$ php artisan migrate:fresh --seed --force
+
+ Dropping all tables ........................................ DONE
+ Creating migration table .................................... DONE
+ 0001_01_01_000000_create_users_table ......................... DONE
+ 0001_01_01_000001_create_cache_table ......................... DONE
+ 0001_01_01_000002_create_jobs_table .......................... DONE
+ 2026_11_30_000001_create_estudiantes_table ................... DONE
+ 2026_11_30_000002_create_materias_table ...................... DONE
+ 2026_11_30_000003_create_matriculas_table .................... DONE
+ Seeding database ............................................ DONE

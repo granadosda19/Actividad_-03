@@ -1,0 +1,384 @@
+{
+  "info": {
+    "_postman_id": "7f0c3d1a-9c2e-4d6b-8a31-7f4e2b9c6d10",
+    "name": "Proyecto 02 - API académica JWT",
+    "description": "Colección para probar la API académica protegida con JWT (Laravel 13 + tymon/jwt-auth 2.3.1). Importar junto con el environment Proyecto-02-JWT.postman_environment.json.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "01 - Login (público)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "    const data = pm.response.json();",
+              "    pm.environment.set('access_token', data.access_token);",
+              "    pm.test('Login devuelve JWT', function () {",
+              "        pm.expect(data.token_type).to.eql('Bearer');",
+              "        pm.expect(data.access_token.split('.')).to.have.lengthOf(3);",
+              "    });",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{admin_email}}\",\n  \"password\": \"{{admin_password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/login",
+          "host": ["{{base_url}}"],
+          "path": ["api", "login"]
+        },
+        "description": "Obtiene un JWT. Guarda el token en la variable de entorno access_token."
+      },
+      "response": []
+    },
+    {
+      "name": "02 - Me (protegido)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Usuario autenticado sin password', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.json().user).to.not.have.property('password');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/me",
+          "host": ["{{base_url}}"],
+          "path": ["api", "me"]
+        },
+        "description": "Devuelve el usuario asociado al JWT."
+      },
+      "response": []
+    },
+    {
+      "name": "03 - Sin token (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Sin token devuelve 401', function () {",
+              "    pm.response.to.have.status(401);",
+              "    pm.expect(pm.response.json().message).to.eql('Token JWT no proporcionado.');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/me",
+          "host": ["{{base_url}}"],
+          "path": ["api", "me"]
+        },
+        "description": "Comprueba la respuesta 401 cuando falta el header Authorization."
+      },
+      "response": []
+    },
+    {
+      "name": "04 - Token modificado (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Token inválido devuelve 401', function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.firma_invalida",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/me",
+          "host": ["{{base_url}}"],
+          "path": ["api", "me"]
+        },
+        "description": "Comprueba la respuesta 401 con una firma manipulada."
+      },
+      "response": []
+    },
+    {
+      "name": "05 - Estudiantes",
+      "item": [
+        {
+          "name": "Listar estudiantes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/estudiantes",
+              "host": ["{{base_url}}"],
+              "path": ["api", "estudiantes"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear estudiante",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.environment.set('estudiante_id', pm.response.json().data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Ana\",\n  \"apellidos\": \"Pérez López\",\n  \"correo\": \"ana.perez@academica.test\",\n  \"identificacion\": \"ID-000001\",\n  \"fecha_nacimiento\": \"2002-05-14\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/estudiantes",
+              "host": ["{{base_url}}"],
+              "path": ["api", "estudiantes"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ver estudiante",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/estudiantes/{{estudiante_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "estudiantes", "{{estudiante_id}}"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "06 - Materias",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/materias",
+          "host": ["{{base_url}}"],
+          "path": ["api", "materias"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "07 - Matrículas",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/matriculas",
+          "host": ["{{base_url}}"],
+          "path": ["api", "matriculas"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "08 - Refresh",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "    pm.environment.set('access_token', pm.response.json().access_token);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/refresh",
+          "host": ["{{base_url}}"],
+          "path": ["api", "refresh"]
+        },
+        "description": "Renueva el JWT y actualiza access_token. El token anterior queda invalidado."
+      },
+      "response": []
+    },
+    {
+      "name": "09 - Logout",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Logout revoca el token', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.json().message).to.eql('Token revocado correctamente.');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/logout",
+          "host": ["{{base_url}}"],
+          "path": ["api", "logout"]
+        },
+        "description": "Invalida el token actual. Ejecutar al final porque deja de ser válido."
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "access_token",
+      "value": ""
+    },
+    {
+      "key": "estudiante_id",
+      "value": "1"
+    }
+  ]
+}

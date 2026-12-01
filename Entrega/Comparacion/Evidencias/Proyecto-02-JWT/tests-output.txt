@@ -1,0 +1,21 @@
+$ php artisan test --compact
+
+{"tool":"phpunit","result":"passed","tests":16,"passed":16,"assertions":54,"duration_ms":1251}
+
+Tests incluidos:
+- JwtAuthTest::test_login_returns_a_signed_jwt_with_the_required_claims
+- JwtAuthTest::test_login_with_wrong_password_returns_401
+- JwtAuthTest::test_login_validates_payload
+- JwtAuthTest::test_me_returns_the_authenticated_user_without_password
+- JwtAuthTest::test_protected_route_without_authorization_header_returns_401
+- JwtAuthTest::test_tampered_token_is_rejected
+- JwtAuthTest::test_token_signed_with_another_secret_is_rejected
+- JwtAuthTest::test_expired_token_is_rejected
+- JwtAuthTest::test_logout_revokes_only_the_current_token
+- JwtAuthTest::test_refresh_returns_a_new_valid_token
+- AcademicApiTest::test_requires_token_for_every_academic_endpoint
+- AcademicApiTest::test_lists_estudiantes_materias_and_matriculas
+- AcademicApiTest::test_show_estudiante_returns_404_when_it_does_not_exist
+- AcademicApiTest::test_store_estudiante_validates_input_and_returns_201
+- ExampleTest (Feature): test_the_application_returns_a_successful_response
+- ExampleTest (Unit): test_that_true_is_true
