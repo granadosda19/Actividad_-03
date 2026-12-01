@@ -10,11 +10,12 @@ return new class extends Migration
     {
         Schema::create('estudiantes', function (Blueprint $table) {
             $table->id();
-            $table->string('codigo', 30)->unique();
+            $table->string('identificacion', 30)->unique();
             $table->string('nombre', 100);
-            $table->string('apellido', 100);
-            $table->string('email')->unique();
-            $table->string('carrera', 120);
+            $table->string('apellidos', 120);
+            $table->string('correo')->unique();
+            $table->date('fecha_nacimiento');
+            $table->string('carrera', 120)->nullable();
             $table->unsignedTinyInteger('semestre')->default(1);
             $table->boolean('activo')->default(true);
             $table->timestamps();

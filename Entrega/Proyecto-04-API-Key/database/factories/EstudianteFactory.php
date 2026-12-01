@@ -15,10 +15,11 @@ class EstudianteFactory extends Factory
     public function definition(): array
     {
         return [
-            'codigo' => 'EST-2026-'.$this->faker->unique()->numerify('###'),
+            'identificacion' => 'EST-2026-'.$this->faker->unique()->numerify('###'),
             'nombre' => $this->faker->firstName(),
-            'apellido' => $this->faker->lastName(),
-            'email' => $this->faker->unique()->safeEmail(),
+            'apellidos' => $this->faker->lastName().' '.$this->faker->lastName(),
+            'correo' => $this->faker->unique()->safeEmail(),
+            'fecha_nacimiento' => $this->faker->dateTimeBetween('-26 years', '-18 years')->format('Y-m-d'),
             'carrera' => $this->faker->randomElement([
                 'Ingenieria de Sistemas',
                 'Ingenieria de Software',

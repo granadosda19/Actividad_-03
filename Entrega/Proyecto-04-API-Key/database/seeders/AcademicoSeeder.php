@@ -70,28 +70,31 @@ class AcademicoSeeder extends Seeder
 
         $estudiantesData = [
             [
-                'codigo' => 'EST-2026-001',
+                'identificacion' => 'EST-2026-001',
                 'nombre' => 'Laura',
-                'apellido' => 'Mendoza',
-                'email' => 'laura.mendoza@academica.edu',
+                'apellidos' => 'Mendoza Rojas',
+                'correo' => 'laura.mendoza@academica.edu',
+                'fecha_nacimiento' => '2003-04-12',
                 'carrera' => 'Ingenieria de Sistemas',
                 'semestre' => 6,
                 'activo' => true,
             ],
             [
-                'codigo' => 'EST-2026-002',
+                'identificacion' => 'EST-2026-002',
                 'nombre' => 'Carlos',
-                'apellido' => 'Ramirez',
-                'email' => 'carlos.ramirez@academica.edu',
+                'apellidos' => 'Ramirez Solis',
+                'correo' => 'carlos.ramirez@academica.edu',
+                'fecha_nacimiento' => '2002-09-23',
                 'carrera' => 'Ingenieria de Software',
                 'semestre' => 7,
                 'activo' => true,
             ],
             [
-                'codigo' => 'EST-2026-003',
+                'identificacion' => 'EST-2026-003',
                 'nombre' => 'Valentina',
-                'apellido' => 'Torres',
-                'email' => 'valentina.torres@academica.edu',
+                'apellidos' => 'Torres Mora',
+                'correo' => 'valentina.torres@academica.edu',
+                'fecha_nacimiento' => '2004-01-17',
                 'carrera' => 'Ciencia de Datos',
                 'semestre' => 5,
                 'activo' => true,
@@ -99,7 +102,7 @@ class AcademicoSeeder extends Seeder
         ];
 
         $estudiantes = collect($estudiantesData)->map(
-            fn (array $data) => Estudiante::updateOrCreate(['codigo' => $data['codigo']], $data)
+            fn (array $data) => Estudiante::updateOrCreate(['identificacion' => $data['identificacion']], $data)
         );
 
         $matriculasData = [

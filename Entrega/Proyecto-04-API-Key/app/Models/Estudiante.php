@@ -14,10 +14,11 @@ class Estudiante extends Model
     protected $table = 'estudiantes';
 
     protected $fillable = [
-        'codigo',
+        'identificacion',
         'nombre',
-        'apellido',
-        'email',
+        'apellidos',
+        'correo',
+        'fecha_nacimiento',
         'carrera',
         'semestre',
         'activo',
@@ -26,6 +27,7 @@ class Estudiante extends Model
     protected function casts(): array
     {
         return [
+            'fecha_nacimiento' => 'date:Y-m-d',
             'semestre' => 'integer',
             'activo' => 'boolean',
         ];
