@@ -7,6 +7,7 @@ use App\Models\Estudiante;
 use App\Models\Materia;
 use App\Models\Matricula;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
 
 class ApiKeyAuthTest extends TestCase
@@ -86,6 +87,28 @@ class ApiKeyAuthTest extends TestCase
             ->assertJsonPath('data.nombre', 'Arquitectura de Software');
     }
 
+    public function test_allows_second_application_api_key_and_identifies_it_distinctly(): void
+    {
+        $app1 = ApiClient::createWithKey('Portal Estudiantil Web');
+        $app2 = ApiClient::createWithKey('Servicio de Horarios');
+        Materia::factory()->create(['codigo' => 'SIS-204']);
+
+        $this->withHeader('X-API-Key', $app1['plain_key'])
+            ->getJson('/api/me')
+            ->assertOk()
+            ->assertJsonPath('data.name', 'Portal Estudiantil Web');
+
+        $this->withHeader('X-API-Key', $app2['plain_key'])
+            ->getJson('/api/me')
+            ->assertOk()
+            ->assertJsonPath('data.name', 'Servicio de Horarios');
+
+        $this->withHeader('X-API-Key', $app2['plain_key'])
+            ->getJson('/api/materias')
+            ->assertOk()
+            ->assertJsonPath('data.0.codigo', 'SIS-204');
+    }
+
     public function test_returns_404_when_materia_or_estudiante_does_not_exist(): void
     {
         $created = ApiClient::createWithKey('App Consultas');
@@ -129,17 +152,19 @@ class ApiKeyAuthTest extends TestCase
 
         $createResponse = $this->withHeader('X-API-Key', $created['plain_key'])
             ->postJson('/api/estudiantes', [
-                'codigo' => 'EST-2026-900',
+                'identificacion' => 'EST-2026-900',
                 'nombre' => 'Mateo',
-                'apellido' => 'Silva',
-                'email' => 'mateo.silva@academica.edu',
+                'apellidos' => 'Silva Castro',
+                'correo' => 'mateo.silva@academica.edu',
+                'fecha_nacimiento' => '2003-06-15',
                 'carrera' => 'Ingenieria de Sistemas',
                 'semestre' => 4,
             ]);
 
         $createResponse->assertCreated()
             ->assertJsonPath('success', true)
-            ->assertJsonPath('data.codigo', 'EST-2026-900');
+            ->assertJsonPath('data.identificacion', 'EST-2026-900')
+            ->assertJsonPath('data.correo', 'mateo.silva@academica.edu');
     }
 
     public function test_returns_422_on_invalid_estudiante_payload(): void
@@ -148,23 +173,37 @@ class ApiKeyAuthTest extends TestCase
 
         $response = $this->withHeader('X-API-Key', $created['plain_key'])
             ->postJson('/api/estudiantes', [
-                'codigo' => '',
-                'email' => 'correo-invalido',
+                'identificacion' => '',
+                'correo' => 'correo-invalido',
+                'fecha_nacimiento' => '2099-01-01',
                 'semestre' => 25,
             ]);
 
         $response->assertUnprocessable()
             ->assertJsonPath('success', false)
             ->assertJsonPath('error_code', 'VALIDATION_ERROR')
-            ->assertJsonStructure(['errors' => ['codigo', 'nombre', 'apellido', 'email', 'carrera', 'semestre']]);
+            ->assertJsonStructure([
+                'errors' => ['identificacion', 'nombre', 'apellidos', 'correo', 'fecha_nacimiento', 'semestre'],
+            ]);
     }
 
-    public function test_cliente_endpoint_never_exposes_key_hash_or_plain_key(): void
+    public function test_me_endpoint_never_exposes_key_hash_or_plain_key_and_logs_safely(): void
     {
         $created = ApiClient::createWithKey('Servicio Auditoria');
 
+        Log::shouldReceive('info')
+            ->once()
+            ->withArgs(function (string $message, array $context) use ($created): bool {
+                $serialized = json_encode($context);
+
+                return $context['client_id'] === $created['client']->id
+                    && $context['key_prefix'] === $created['client']->key_prefix
+                    && ! str_contains($serialized, $created['plain_key'])
+                    && ! str_contains($serialized, $created['client']->key_hash);
+            });
+
         $response = $this->withHeader('X-API-Key', $created['plain_key'])
-            ->getJson('/api/cliente');
+            ->getJson('/api/me');
 
         $response->assertOk()
             ->assertJsonPath('data.name', 'Servicio Auditoria')
@@ -174,7 +213,7 @@ class ApiKeyAuthTest extends TestCase
             ->assertDontSee($created['client']->key_hash);
     }
 
-    public function test_deactivating_client_immediately_revokes_access(): void
+    public function test_deactivating_client_via_artisan_immediately_revokes_access(): void
     {
         $created = ApiClient::createWithKey('Servicio Temporal');
         $key = $created['plain_key'];
@@ -185,6 +224,22 @@ class ApiKeyAuthTest extends TestCase
 
         $this->artisan('api-client:deactivate', ['id' => $created['client']->id])
             ->assertSuccessful();
+
+        $this->withHeader('X-API-Key', $key)
+            ->getJson('/api/materias')
+            ->assertForbidden()
+            ->assertJsonPath('error_code', 'API_KEY_INACTIVE');
+    }
+
+    public function test_logout_endpoint_revokes_current_api_key(): void
+    {
+        $created = ApiClient::createWithKey('App Autorevocacion');
+        $key = $created['plain_key'];
+
+        $this->withHeader('X-API-Key', $key)
+            ->postJson('/api/logout')
+            ->assertOk()
+            ->assertJsonPath('data.active', false);
 
         $this->withHeader('X-API-Key', $key)
             ->getJson('/api/materias')

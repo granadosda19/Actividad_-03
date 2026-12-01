@@ -9,26 +9,26 @@ API REST de gestión académica construida en **Laravel 13** que implementa aute
 A diferencia de Sanctum, JWT u OAuth 2.0 orientado a usuarios, una **API Key identifica a la aplicación o servicio cliente** que realiza la petición (por ejemplo, *Portal Estudiantil Web* o *Servicio de Horarios*), **no a un usuario humano individual**.
 
 - Es ideal para integraciones servidor-a-servidor (M2M), microservicios internos y consultas de catálogos institucionales (como la consulta de materias).
-- **No debe utilizarse** como sustituto de autenticación de usuarios finales cuando se requieren permisos granulares por persona o sesiones individuales.
+- **No debe confundirse** con una contraseña de usuario ni sustituir la autenticación de personas cuando se requieren permisos por usuario final.
 
 ---
 
 ## 2. Arquitectura y modelo de datos
 
-El proyecto incluye el escenario académico completo y la tabla de clientes API:
+El proyecto implementa el modelo mínimo del escenario académico más la tabla de clientes API:
 
-- `users`: usuarios base de Laravel.
-- `estudiantes`: registro de estudiantes (`codigo`, `nombre`, `apellido`, `email`, `carrera`, `semestre`, `activo`).
-- `materias`: catálogo de materias (`codigo`, `nombre`, `descripcion`, `creditos`, `cupo_maximo`, `activa`).
-- `matriculas`: relación entre `estudiantes` y `materias` por `periodo`, `estado` y `fecha_matricula`.
+- `users`: `id`, `name`, `email` (único), `password` (hash), `created_at`, `updated_at`.
+- `estudiantes`: `id`, `identificacion` (única), `nombre`, `apellidos`, `correo` (único), `fecha_nacimiento`, `carrera`, `semestre`, `activo`, `created_at`, `updated_at`.
+- `materias`: `id`, `codigo` (único), `nombre`, `descripcion`, `creditos`, `cupo_maximo`, `activa`, `created_at`, `updated_at`.
+- `matriculas`: `id`, `estudiante_id` (FK), `materia_id` (FK), `periodo`, `estado`, `fecha_matricula`, `created_at`, `updated_at`.
 - `api_clients`: aplicaciones autorizadas para consumir la API:
   - `id`
   - `name` (nombre único de la aplicación)
   - `description`
-  - `key_prefix` (prefijo no secreto de 12 caracteres, ej. `ak_live_768a`, solo para identificación en listados)
+  - `key_prefix` (prefijo no secreto de 12 caracteres, ej. `ak_live_da36`, solo para identificación visual)
   - `key_hash` (hash **SHA-256** de 64 caracteres; la clave real nunca se guarda en texto plano)
-  - `active` (booleano para habilitar o revocar acceso inmediatamente)
-  - `last_used_at` (fecha de último consumo)
+  - `active` (booleano para habilitar o desactivar el acceso)
+  - `last_used_at` (fecha de último uso)
   - `created_at` / `updated_at`
 
 ---
@@ -37,11 +37,11 @@ El proyecto incluye el escenario académico completo y la tabla de clientes API:
 
 1. **Almacenamiento seguro por hash**: las llaves se generan con entropía criptográfica (`ak_live_` + `bin2hex(random_bytes(24))`, 192 bits) y solo se almacena su hash `SHA-256` en `api_clients.key_hash`.
 2. **Validación en tiempo constante**: el middleware `ValidateApiKey` valida el hash con `hash_equals` para mitigar ataques de temporización (*timing attacks*).
-3. **Visualización única**: la API Key en texto plano se muestra **una sola vez** al momento de crear el cliente (mediante seeder o comando Artisan). Ni la base de datos ni el endpoint `GET /api/cliente` exponen la clave ni su hash (`$hidden = ['key_hash']`).
-4. **Sin registro en logs**: el middleware nunca escribe la API Key ni el encabezado `X-API-Key` en archivos de log.
-5. **HTTPS obligatorio en producción**: aunque las llaves se validen por hash en el servidor, el encabezado `X-API-Key` viaja en cada petición; por ello en producción debe transmitirse **exclusivamente sobre HTTPS/TLS** para evitar interceptación (*sniffing* / MITM).
-6. **Revocación inmediata**: desactivar un cliente (`active = false`) bloquea al instante todas las peticiones con código `403 Forbidden`.
-7. **Rate Limiting por cliente API**: se configuró el limitador `api-key` (`throttle:api-key`, por defecto `60` peticiones/minuto por cliente, configurable vía `API_KEY_RATE_LIMIT` en `.env`), devolviendo `429 Too Many Requests` en formato JSON si se excede el límite.
+3. **Visualización única**: la API Key en texto plano se muestra **una sola vez** al momento de crear el cliente (mediante seeder o comando Artisan). Ni la base de datos ni `GET /api/me` exponen la clave ni su hash (`$hidden = ['key_hash']`).
+4. **Registro básico de uso sin exponer llaves en logs**: cada solicitud registra `last_used_at` y emite un evento `Log::info` / `Log::warning` con `client_id`, `client_name`, `key_prefix`, `method`, `path` e `ip`, evitando siempre escribir la clave completa o su hash en los logs.
+5. **HTTPS obligatorio en producción**: el encabezado `X-API-Key` viaja en cada solicitud, por lo que en producción debe transmitirse **exclusivamente sobre HTTPS/TLS**.
+6. **Revocación/desactivación inmediata**: desactivar un cliente (`api-client:deactivate` o `POST /api/logout`) bloquea al instante sus futuras solicitudes con `403 Forbidden`.
+7. **Rate Limiting por cliente API**: limitador `api-key` (`throttle:api-key`, por defecto `60` peticiones/minuto por cliente, configurable vía `API_KEY_RATE_LIMIT` en `.env`), devolviendo `429 Too Many Requests` en JSON.
 
 ---
 
@@ -81,8 +81,6 @@ php artisan serve
 
 ## 5. Gestión de clientes y API Keys (Comandos Artisan)
 
-Se implementaron comandos administrativos para gestionar el ciclo de vida de las aplicaciones consumidoras sin exponer endpoints administrativos públicos:
-
 ```bash
 # Crear un nuevo cliente y generar su API Key (se muestra una sola vez)
 php artisan api-client:create "App Movil Campus" --description="Consulta de materias desde movil"
@@ -105,108 +103,85 @@ Todos los endpoints están bajo el prefijo `/api` y devuelven respuestas JSON co
 
 | Método | Ruta | Protección | Descripción | Códigos HTTP |
 | --- | --- | --- | --- | --- |
-| `GET` | `/api/health` | Pública | Verificación del estado del servicio | `200` |
+| `GET` | `/api/health` | Pública | Verificación de disponibilidad sin API Key | `200` |
+| `GET` | `/api/me` | `api.key`, `throttle:api-key` | Identidad segura de la aplicación cliente autenticada | `200`, `401`, `403`, `429` |
+| `POST` | `/api/logout` | `api.key`, `throttle:api-key` | Revoca/desactiva la API Key actual de la aplicación | `200`, `401`, `403`, `429` |
 | `GET` | `/api/materias` | `api.key`, `throttle:api-key` | Lista materias (soporta `?activa=1` y `?buscar=texto`) | `200`, `401`, `403`, `429` |
 | `GET` | `/api/materias/{id}` | `api.key`, `throttle:api-key` | Detalle de una materia | `200`, `401`, `403`, `404`, `429` |
 | `GET` | `/api/estudiantes` | `api.key`, `throttle:api-key` | Lista de estudiantes | `200`, `401`, `403`, `429` |
 | `GET` | `/api/estudiantes/{id}` | `api.key`, `throttle:api-key` | Detalle de estudiante con matrículas y materias | `200`, `401`, `403`, `404`, `429` |
 | `POST` | `/api/estudiantes` | `api.key`, `throttle:api-key` | Registra un nuevo estudiante con validación | `201`, `401`, `403`, `422`, `429` |
 | `GET` | `/api/matriculas` | `api.key`, `throttle:api-key` | Lista matrículas (soporta `?periodo=` y `?estado=`) | `200`, `401`, `403`, `429` |
-| `GET` | `/api/cliente` | `api.key`, `throttle:api-key` | Metadatos seguros de la aplicación cliente autenticada | `200`, `401`, `403`, `429` |
+
+> **Nota sobre `/login`:** En el mecanismo de API Key no existe un endpoint `POST /login` de usuario final porque las llaves se aprovisionan previamente de forma administrativa (`api-client:create` o `ApiClientSeeder`) para identificar aplicaciones integradoras.
 
 ---
 
 ## 7. Pruebas mínimas con `curl`
 
-Reemplaza `<API_KEY_ACTIVA>` y `<API_KEY_INACTIVA>` por las llaves mostradas al ejecutar `php artisan migrate:fresh --seed` o `php artisan api-client:create`.
+Reemplaza `<API_KEY_APP_1>`, `<API_KEY_APP_2>` y `<API_KEY_INACTIVA>` por las llaves mostradas al ejecutar `php artisan migrate:fresh --seed`.
 
-### 1) Sin encabezado `X-API-Key` (`401 Unauthorized`)
 ```bash
+# 1) Ruta publica sin API Key (200 OK)
+curl -i -H "Accept: application/json" http://127.0.0.1:8000/api/health
+
+# 2) Sin encabezado X-API-Key (401 Unauthorized)
 curl -i -H "Accept: application/json" http://127.0.0.1:8000/api/materias
-```
 
-### 2) Con API Key inválida (`401 Unauthorized`)
-```bash
-curl -i -H "Accept: application/json" \
-  -H "X-API-Key: ak_live_clave_invalida" \
-  http://127.0.0.1:8000/api/materias
-```
+# 3) API Key invalida (401 Unauthorized)
+curl -i -H "Accept: application/json" -H "X-API-Key: ak_live_clave_invalida" http://127.0.0.1:8000/api/materias
 
-### 3) Con API Key desactivada (`403 Forbidden`)
-```bash
-curl -i -H "Accept: application/json" \
-  -H "X-API-Key: <API_KEY_INACTIVA>" \
-  http://127.0.0.1:8000/api/materias
-```
+# 4) API Key desactivada (403 Forbidden)
+curl -i -H "Accept: application/json" -H "X-API-Key: <API_KEY_INACTIVA>" http://127.0.0.1:8000/api/materias
 
-### 4) Consulta válida de materias (`200 OK`)
-```bash
-curl -i -H "Accept: application/json" \
-  -H "X-API-Key: <API_KEY_ACTIVA>" \
-  http://127.0.0.1:8000/api/materias
-```
+# 5) Consulta valida de materias con App 1 (200 OK)
+curl -i -H "Accept: application/json" -H "X-API-Key: <API_KEY_APP_1>" http://127.0.0.1:8000/api/materias
 
-### 5) Creación de estudiante (`201 Created`) y error de validación (`422`)
-```bash
-curl -i -X POST -H "Accept: application/json" \
-  -H "Content-Type: application/json" \
-  -H "X-API-Key: <API_KEY_ACTIVA>" \
-  -d '{"codigo":"EST-2026-150","nombre":"Andres","apellido":"Gomez","email":"andres.gomez@academica.edu","carrera":"Ingenieria de Sistemas","semestre":5}' \
+# 6) Identidad de segunda aplicacion con App 2 (200 OK)
+curl -i -H "Accept: application/json" -H "X-API-Key: <API_KEY_APP_2>" http://127.0.0.1:8000/api/me
+
+# 7) Crear estudiante valido (201 Created)
+curl -i -X POST -H "Accept: application/json" -H "Content-Type: application/json" \
+  -H "X-API-Key: <API_KEY_APP_1>" \
+  -d '{"identificacion":"EST-2026-150","nombre":"Andres","apellidos":"Gomez Vargas","correo":"andres.gomez@academica.edu","fecha_nacimiento":"2003-05-20","carrera":"Ingenieria de Sistemas","semestre":5}' \
   http://127.0.0.1:8000/api/estudiantes
-```
 
-### 6) Desactivar una clave activa y comprobar revocación (`403 Forbidden`)
-```bash
+# 8) Desactivar clave y comprobar revocacion inmediata (403 Forbidden)
 php artisan api-client:deactivate 1
-
-curl -i -H "Accept: application/json" \
-  -H "X-API-Key: <API_KEY_ACTIVA>" \
-  http://127.0.0.1:8000/api/materias
+curl -i -H "Accept: application/json" -H "X-API-Key: <API_KEY_APP_1>" http://127.0.0.1:8000/api/materias
 ```
 
 ---
 
-## 8. Notas para Postman (`API-Key.postman_collection.json`)
+## 8. Colección de Postman (`API-Key.postman_collection.json`)
 
-La colección lista para importar se encuentra en:
-- `postman/API-Key.postman_collection.json` (lista también para copiarse/consolidarse en `Entrega/Postman/API-Key.postman_collection.json`).
+La colección lista para importar se encuentra en `postman/API-Key.postman_collection.json` (lista para consolidarse en `Entrega/Postman/API-Key.postman_collection.json`) y está organizada en **5 carpetas**:
 
-### Variables de colección utilizadas (sin secretos reales en Git)
+1. `01 - Ruta Publica`: `GET /api/health`
+2. `02 - Identidad y Credenciales`: `GET /api/me` con Aplicación 1 y con Aplicación 2
+3. `03 - Consulta de Materias`: listado con App 1, listado con App 2, detalle por ID y error `404`
+4. `04 - Estudiantes y Matriculas`: listado, detalle, creación válida (`201`), validación fallida (`422`) y listado de matrículas
+5. `05 - Casos de Error y Revocacion`: sin encabezado (`401`), llave inválida (`401`), llave desactivada (`403`) y revocación mediante `POST /api/logout`
+
+### Variables de colección (sin secretos reales en Git)
 - `baseUrl`: `http://127.0.0.1:8000`
-- `apiKey`: pegar la llave activa obtenida al ejecutar `migrate:fresh --seed` o `api-client:create`.
-- `inactiveApiKey`: pegar la llave inactiva generada para *Integracion Legacy Desactivada*.
-
-### Casos incluidos en la colección
-1. `GET /api/health` (200)
-2. `GET /api/materias` sin header `X-API-Key` (401)
-3. `GET /api/materias` con llave inválida (401)
-4. `GET /api/materias` con llave desactivada (403)
-5. `GET /api/materias` y `GET /api/materias/1` con llave válida (200)
-6. `GET /api/materias/999` recurso inexistente (404)
-7. `GET /api/estudiantes`, `GET /api/estudiantes/1` (200)
-8. `POST /api/estudiantes` válido (201) e inválido (422)
-9. `GET /api/matriculas` (200)
-10. `GET /api/cliente` verificando que nunca expone la llave ni su hash (200)
+- `apiKey`: llave activa de *Portal Estudiantil Web*
+- `apiKeyApp2`: llave activa de *Servicio de Horarios*
+- `inactiveApiKey`: llave inactiva de *Integracion Legacy Desactivada*
 
 ---
 
 ## 9. Evidencias de verificación local
 
-### Pruebas automatizadas (`php artisan test`)
-Ejecución verificada sobre Laravel 13 / PHPUnit 12 (`tests/Feature/ApiKeyAuthTest.php`):
-- **13 pruebas ejecutadas, 13 aprobadas, 54 aserciones** (0 errores):
-  - Endpoint público `/api/health` (`200`)
+Ejecución de pruebas automatizadas (`php artisan test`, PHPUnit 12 / Laravel 13):
+- **15 pruebas ejecutadas, 15 aprobadas, 66 aserciones** (`tests/Feature/ApiKeyAuthTest.php`):
+  - Ruta pública `/api/health` sin API Key (`200`)
   - Rechazo sin `X-API-Key` (`401 API_KEY_MISSING`)
   - Rechazo con llave inválida (`401 API_KEY_INVALID`)
   - Rechazo con llave desactivada (`403 API_KEY_INACTIVE`)
-  - Acceso válido a `/api/materias`, `/api/materias/{id}`, `/api/estudiantes`, `/api/estudiantes/{id}`, `/api/matriculas` (`200`)
-  - Creación de estudiante (`201`) y validación de payload inválido (`422`)
-  - Recurso inexistente (`404`)
-  - Verificación de que `/api/cliente` nunca expone `key_hash` ni la llave en texto plano
-  - Revocación inmediata tras ejecutar `php artisan api-client:deactivate`
-  - Creación y listado seguro mediante comandos `api-client:create` y `api-client:list`
-
-### Comando para reproducir las pruebas
-```bash
-php artisan test
-```
+  - Consulta de `/api/materias` y `/api/materias/{id}` con llave válida (`200`)
+  - Prueba con clave perteneciente a una segunda aplicación e identificación diferenciada en `/api/me` (`200`)
+  - Verificación de que `/api/me` y los logs de uso nunca exponen ni la llave en texto plano ni su `key_hash`
+  - Consulta y registro de `/api/estudiantes`, `/api/estudiantes/{id}`, `/api/matriculas` (`200`, `201`, `404`, `422`)
+  - Revocación inmediata vía `php artisan api-client:deactivate` y vía `POST /api/logout` (`403` en solicitudes posteriores)
+  - Creación y listado seguro con `api-client:create` y `api-client:list`
