@@ -1,0 +1,25 @@
+meta {
+  name: 08 - Refresh
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/api/refresh
+  body: none
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+script:post-response {
+  if (res.getStatus() === 200) {
+    bru.setEnvVar("accessToken", res.getBody().access_token);
+  }
+}

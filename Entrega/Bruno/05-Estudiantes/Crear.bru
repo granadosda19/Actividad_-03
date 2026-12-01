@@ -1,0 +1,36 @@
+meta {
+  name: 05.2 - Crear estudiante
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/estudiantes
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+  Accept: application/json
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "nombre": "Ana",
+    "apellidos": "Pérez López",
+    "correo": "ana.perez@academica.test",
+    "identificacion": "ID-000001",
+    "fecha_nacimiento": "2002-05-14"
+  }
+}
+
+script:post-response {
+  if (res.getStatus() === 201) {
+    bru.setEnvVar("estudianteId", res.getBody().data.id);
+  }
+}

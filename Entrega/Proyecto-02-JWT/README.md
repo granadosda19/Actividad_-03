@@ -96,6 +96,13 @@ Incluye pruebas feature para:
 
 Importar ambos archivos, seleccionar el environment y ejecutar primero **Login**; la colección guarda automáticamente `access_token`.
 
+## Bruno
+
+- Colección: `Entrega/Bruno/`
+- Environment: `Entrega/Bruno/environments/Proyecto-02-JWT.bru`
+
+Abrir la carpeta `Entrega/Bruno/` como colección en Bruno, seleccionar el environment `Proyecto-02-JWT` y ejecutar primero **01 - Login**; el script post-response guarda `accessToken`. Después ejecutar **08 - Refresh** para renovarlo y **09 - Logout** al final porque revoca el token.
+
 ## Evidencias
 
 Capturas de salida de comandos y respuestas HTTP en `Entrega/Comparacion/Evidencias/Proyecto-02-JWT/`.
